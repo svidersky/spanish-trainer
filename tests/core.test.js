@@ -126,6 +126,45 @@ test('answer comparison: exact / almost / different / empty', () => {
   assert.equal(Diff.compare('   ', 'Hola'), 'empty');
 });
 
+test('answer comparison: punctuation of any kind never counts, letter for letter it is "equivalent"', () => {
+  const c = '¿Dónde está el baño?';
+  assert.equal(Diff.compare('Dónde está el baño', c), 'equivalent', 'missing ¿ ?');
+  assert.equal(Diff.compare('¡Dónde, está... el baño!!', c), 'equivalent', 'extra and other marks');
+  assert.equal(Diff.compare('Dijo sí', 'Dijo “sí”.'), 'equivalent', 'typographic quotes');
+  assert.equal(Diff.compare('«Hola» — dijo', 'Hola, dijo'), 'equivalent', 'guillemets and a dash');
+  assert.equal(Diff.compare('Hola,amigo', 'Hola, amigo'), 'equivalent', 'a mark between words separates them');
+  assert.equal(Diff.compare('Holaamigo', 'Hola, amigo'), 'different', 'but the words themselves must be typed apart');
+  assert.equal(Diff.compare('Hola x', 'Hola!'), 'different', 'a letter is not punctuation');
+  assert.equal(Diff.compare(c, c), 'exact', 'character for character it is still "exact"');
+});
+
+test('answer comparison: capital letters never count', () => {
+  assert.equal(Diff.compare('dónde está el baño', '¿Dónde está el baño?'), 'equivalent');
+  assert.equal(Diff.compare('HOLA', 'Hola'), 'equivalent');
+  assert.equal(Diff.compare('Hola', 'Hola'), 'exact');
+});
+
+test('answer comparison: accents and ñ are checked by default and give "almost"', () => {
+  const c = '¿Dónde está el baño?';
+  assert.equal(Diff.compare('donde esta el baño', c), 'almost', 'accents');
+  assert.equal(Diff.compare('Dónde está el bano', c), 'almost', 'ñ');
+  assert.equal(Diff.compare('pinguino', 'pingüino'), 'almost', 'ü');
+  assert.equal(Diff.compare('donde esta el baño', c, { accents: true }), 'almost', 'the same when asked explicitly');
+});
+
+test('answer comparison: with accents off, á é í ó ú ü do not count, ñ still does', () => {
+  const off = { accents: false };
+  const c = '¿Dónde está el baño?';
+  assert.equal(Diff.compare('donde esta el baño', c, off), 'equivalent');
+  assert.equal(Diff.compare('DONDE ESTA EL BAÑO', c, off), 'equivalent', 'together with case and punctuation');
+  assert.equal(Diff.compare('pinguino', 'pingüino', off), 'equivalent', 'ü');
+  assert.equal(Diff.compare('ano', 'año', off), 'almost', 'ñ is a letter of its own');
+  assert.equal(Diff.compare('donde esta el bano', c, off), 'almost', 'ñ among ignored accents');
+  assert.equal(Diff.compare('donde es el baño', c, off), 'different');
+  assert.equal(Diff.compare(c, c, off), 'exact');
+  assert.equal(Diff.compare('  ', c, off), 'empty');
+});
+
 test('diff marks extra and missing characters', () => {
   const ops = Diff.diffChars('ola', 'Hola');
   assert.deepEqual(ops, [{ type: 'missing', text: 'H' }, { type: 'same', text: 'ola' }]);

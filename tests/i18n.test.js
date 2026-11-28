@@ -192,6 +192,28 @@ test('language: Cards in English: ES → EN Recognition, EN → ES Production', 
   assert.equal(produce.text('.card .prompt'), 'Hi! How are you?');
 });
 
+test('language: the answer verdicts and the "check accents" setting in English', async t => {
+  // Production of one Phrase, typed in English mode; settings may turn accent checking off.
+  const verdict = async (id, typed, settings = {}) => {
+    const cards = { [id + '|produce']: { ef: 2.5, reps: 0, interval: 0, lapses: 0, due: START, last: null } };
+    const app = setup(t, { hash: '#/review', progress: en({ completedLessons: [1, 2], cards, settings }) });
+    await app.waitFor(() => app.$('.card input.answer'));
+    app.$('.card input.answer').value = typed;
+    app.$('.card .controls button.primary').click();
+    return app.text('.verdict');
+  };
+  assert.equal(await verdict('l01-01', 'hola qué tal'), 'Exactly! Punctuation and capitals don’t count, but here is the original:');
+  assert.equal(await verdict('l01-01', 'hola que tal', { checkAccents: false }),
+    'Exactly! Punctuation, capitals and accents don’t count, but here is the original:');
+  assert.equal(await verdict('l01-01', 'hola que tal'), 'Almost: only accents or ñ differ.');
+  assert.equal(await verdict('l02-05', 'hablas espanol', { checkAccents: false }), 'Almost: only ñ differs.');
+
+  const page = setup(t, { hash: '#/settings', progress: en() });
+  assert.ok(page.byText('main label', 'Check accents (á é í ó ú ü)').querySelector('input[type=checkbox]'));
+  assert.match(page.text('main'), /ñ is always checked; punctuation and capitals never are\./);
+  assert.equal(russianLeft(page).length, 0, russianLeft(page).join('\n'));
+});
+
 test('language: interval previews use English plurals', async t => {
   const app = setup(t, { hash: '#/review', progress: en(lessonOneProgress()) });
   await app.waitFor(() => app.$('.card'));

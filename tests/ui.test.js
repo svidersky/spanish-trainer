@@ -607,6 +607,76 @@ test('session: an exact answer shows the exact verdict; Enter checks', async t =
   assert.equal(app.$('.diff'), null);
 });
 
+// A Session holding only the Production Cards of the given Phrases (Lessons 1–2 Completed).
+async function producing(t, ids, settings = {}) {
+  const cards = {};
+  for (const id of ids) cards[id + '|produce'] = { ef: 2.5, reps: 0, interval: 0, lapses: 0, due: START, last: null };
+  const progress = { version: 1, completedLessons: [1, 2], cards, settings: { sessionMinutes: 15, ...settings }, lastExport: null };
+  const app = setup(t, { hash: '#/review', progress });
+  await app.waitFor(() => app.$('.card input.answer'));
+  return app;
+}
+const missingText = app => app.$$('.diff .missing').map(s => s.textContent).join('');
+
+test('Production: punctuation and capitals do not count, yet the diff shows the original', async t => {
+  const app = await producing(t, ['l01-01']);
+  app.answer('hola qué tal');
+  assert.equal(app.text('.verdict.equivalent'), 'Точно! Знаки и заглавные буквы не в счёт, но вот как в оригинале:');
+  assert.equal(app.$('.verdict.almost'), null);
+  assert.match(missingText(app), /¡/, 'the missing ¡ is shown');
+  assert.match(missingText(app), /H/, 'the capital H is shown');
+  assert.ok(app.$('.diff .extra'), 'the lower-case h is marked too');
+  assert.match(app.text('.card'), /Зачёркнуто — лишнее у вас/);
+  assert.ok(app.$('.card .grades'));
+});
+
+test('Production: with accents checked, "almost" names accents or ñ', async t => {
+  const app = await producing(t, ['l01-01']);
+  app.answer('hola que tal');
+  assert.equal(app.text('.verdict.almost'), 'Почти: отличаются только ударения или ñ.');
+});
+
+test('Production: with accents off, a missing accent is "equivalent" and still shown in the diff', async t => {
+  const app = await producing(t, ['l01-01'], { checkAccents: false });
+  app.answer('hola que tal');
+  assert.equal(app.text('.verdict.equivalent'), 'Точно! Знаки, заглавные буквы и ударения не в счёт, но вот как в оригинале:');
+  assert.match(missingText(app), /é/, 'the accent is shown');
+});
+
+test('Production: with accents off, a missing ñ is still "almost"', async t => {
+  const app = await producing(t, ['l02-05'], { checkAccents: false });
+  app.answer('hablas espanol');
+  assert.equal(app.text('.verdict.almost'), 'Почти: отличается только ñ.');
+  assert.match(missingText(app), /ñ/);
+});
+
+test('settings: "check accents" is on by default, explained, synced, and reaches the next answer', async t => {
+  const app = setup(t, { hash: '#/settings', progress: lessonOneProgress() });
+  const box = () => app.byText('main label', 'Проверять ударения (á é í ó ú ü)').querySelector('input[type=checkbox]');
+  assert.equal(box().checked, true);
+  assert.match(app.text('main'), /ñ проверяется всегда; знаки и заглавные буквы не проверяются никогда\./);
+  app.advance(1000);
+  box().click();
+  assert.equal(app.progress().settings.checkAccents, false);
+  assert.equal(app.progress().settingsUpdatedAt, app.now(), 'Sync must see that settings changed');
+  assert.equal(app.window.location.hash, '#/settings', 'the page stays open');
+  assert.equal(box().checked, false);
+  assert.equal(app.progress().settings.sessionMinutes, 15, 'other settings are untouched');
+
+  await app.go('#/review');
+  await app.waitFor(() => app.$('.card'));
+  for (let i = 0; i < 8; i++) {
+    app.key(' ');
+    app.grade('Легко');
+  }
+  app.answer('hola que tal');
+  assert.ok(app.$('.verdict.equivalent'), 'the setting applies to the Session');
+
+  await app.go('#/settings');
+  box().click();
+  assert.equal(app.progress().settings.checkAccents, true, 'and it switches back on');
+});
+
 test('session: ñ, á etc. buttons insert the character at the cursor', async t => {
   const app = await reviewing(t);
   for (let i = 0; i < 8; i++) {
@@ -1269,7 +1339,15 @@ test('storage: missing fields get defaults, junk is dropped', t => {
   assert.deepEqual(st.completedLessons, [1]);
   assert.equal(st.settings.sessionMinutes, 15);
   assert.equal(st.settings.practiceCards, 20);
+  assert.equal(st.settings.checkAccents, true, 'accents are checked by default');
   assert.equal(st.lastExport, null);
+});
+
+test('storage: a "check accents" value that is not true/false falls back to checking', t => {
+  const app = setup(t, { progress: { completedLessons: [], cards: {}, settings: { checkAccents: 'no' } } });
+  assert.equal(app.window.Store.get().settings.checkAccents, true);
+  const off = setup(t, { progress: { completedLessons: [], cards: {}, settings: { checkAccents: false } } });
+  assert.equal(off.window.Store.get().settings.checkAccents, false, 'a real false is kept');
 });
 
 // ---------- speech ----------
