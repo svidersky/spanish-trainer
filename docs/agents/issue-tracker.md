@@ -54,7 +54,7 @@ Issues are also tracked as cards on the owner's GitHub Project board "@svidersky
 | `Need spec`       | The issue needs a spec or answers before work can start                      | `needs-info`          |
 | `Ready for agent` | The issue is fully specified and an agent can pick it up                     | `ready-for-agent`     |
 | `In Progress`     | You start working on the issue (your first write on it)                      |                       |
-| `Blocked`         | Work stopped on a question for the user or on another open issue; say which in a comment |       |
+| `Blocked`         | The issue waits on the user: work stopped on a question for them or on another open issue, or the whole issue is for the user to do; say which in a comment | `ready-for-human` |
 | `In Review`       | The PR for the issue is open                                                 |                       |
 | `Done`            | The PR is merged or the issue is closed                                      |                       |
 
