@@ -320,6 +320,16 @@
     });
     const minutes = numberSetting('sessionMinutes', 1, 120, 15, t('sessionMinutesLabel'));
     const practiceSize = numberSetting('practiceCards', 1, 200, 20, t('practiceCardsLabel'));
+    const checkAccents = h('label', { class: 'check' },
+      h('input', {
+        type: 'checkbox', checked: st.settings.checkAccents,
+        onchange: e => {
+          Store.setSetting('checkAccents', e.target.checked);
+          saveOrWarn();
+          route();
+        },
+      }),
+      ' ' + t('checkAccentsField'));
 
     const fileInput = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: importProgress });
 
@@ -355,6 +365,7 @@
         fileNote.node,
         h('div', { class: 'row' }, h('label', null, t('sessionMinutesField')), minutes),
         h('div', { class: 'row' }, h('label', null, t('practiceCardsField')), practiceSize),
+        h('div', null, checkAccents, h('div', { class: 'hint' }, t('checkAccentsHint'))),
         voiceStatus,
       ),
     );
@@ -912,10 +923,17 @@
   }
 
   function diffBlock(typed, correct) {
-    const verdict = Diff.compare(typed, correct);
-    const text = t({ exact: 'verdictExact', almost: 'verdictAlmost', different: 'verdictDifferent', empty: 'verdictEmpty' }[verdict]);
+    const accents = Store.get().settings.checkAccents;
+    const verdict = Diff.compare(typed, correct, { accents });
+    const text = t({
+      exact: 'verdictExact',
+      equivalent: accents ? 'verdictEquivalent' : 'verdictEquivalentNoAccents',
+      almost: accents ? 'verdictAlmost' : 'verdictAlmostEnye',
+      different: 'verdictDifferent',
+      empty: 'verdictEmpty',
+    }[verdict]);
     const block = h('div', null, h('div', { class: 'verdict ' + verdict }, text));
-    if (verdict === 'almost' || verdict === 'different') {
+    if (verdict !== 'exact' && verdict !== 'empty') {
       const ops = Diff.diffChars(typed.trim().replace(/\s+/g, ' '), correct);
       block.append(
         h('div', { class: 'diff', lang: 'es' }, ops.map(o => o.type === 'same' ? o.text : h('span', { class: o.type }, o.text))),
