@@ -46,7 +46,7 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 
 ## Project board
 
-Issues are also tracked as cards on the owner's GitHub Project board "@svidersky's untitled project". Its **Status** field is the card's column. When the state of an issue changes, set its card's Status, using these names exactly as written (case and spacing matter):
+Issues are also tracked as cards on the owner's GitHub Project board "@svidersky's untitled project". Its **Status** field is the card's column. When the state of an issue changes, set its card's Status, using these names exactly as written:
 
 | Status            | Set it when                                                                 | Matching triage label |
 | ----------------- | --------------------------------------------------------------------------- | --------------------- |
@@ -58,13 +58,12 @@ Issues are also tracked as cards on the owner's GitHub Project board "@svidersky
 | `In Review`       | The PR for the issue is open                                                 |                       |
 | `Done`            | The PR is merged or the issue is closed                                      |                       |
 
-When you change a triage label, set the matching Status in the same step. The board's own Workflows may already move closed or merged items to `Done`; check the card and set it only if it is not there yet.
+When you change a triage label, set the matching Status in the same step. The board's own Workflows put a newly added card in `Backlog` and move a closed issue to `Done`; check the card and set it only if it is not there yet.
 
-Each Status change is one `gh project` call per card. The token needs the `project` scope (`gh auth status` shows it; the user adds it with `gh auth refresh -s project`).
+The board is project number `1` of the user `svidersky`. `gh` must be logged in as `svidersky` with the `project` scope: `gh auth status` shows the active account and its scopes. If another account is active, run `gh auth switch -u svidersky`; if the scope is missing, ask the user to run `gh auth refresh -s project` (it opens a browser).
 
-1. Find the project number: `gh project list --owner svidersky`.
-2. Make sure the issue is on the board: `gh project item-add <number> --owner svidersky --url <issue-url>`.
-3. Look up the IDs `item-edit` needs: the project ID and the item ID from `gh project item-list <number> --owner svidersky --format json`, the Status field ID and the option ID for the target Status from `gh project field-list <number> --owner svidersky --format json`. Read them from the JSON output; never guess an ID.
-4. Set the Status: `gh project item-edit --id <item-id> --project-id <project-id> --field-id <status-field-id> --single-select-option-id <option-id>`.
+1. Make sure the issue is on the board (safe to repeat): `gh project item-add 1 --owner svidersky --url <issue-url>`.
+2. Set the Status by name: `gh project item-edit 1 --owner svidersky --url <issue-url> --field Status --value "<Status>"`. An unknown name fails with exit code 1 and lists the valid options.
+3. Check it: `gh project item-list 1 --owner svidersky --query "status:\"<Status>\"" --format json --jq '.items[].content.number'` lists the issue numbers in that column.
 
 Cloud sessions (claude.ai/code) have no `gh` access to Projects. There, do the issue work through the GitHub tools, put `Closes #<n>` in the PR body so merging closes the issue, and tell the user which Status changes you could not make.
