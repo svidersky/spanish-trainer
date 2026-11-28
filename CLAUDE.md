@@ -26,6 +26,10 @@ Issues and specs live in this repo's GitHub Issues (via the `gh` CLI). See `docs
 
 Every issue is a card on the GitHub Project board. Whenever you start, block, open a PR for, or finish an issue, or change its triage label, set the card's Status to the exact column name. Column names and `gh project` steps: `docs/agents/issue-tracker.md#project-board`.
 
+### Grill every new issue
+
+When the user brings a new task, run the `grilling` skill on it before any spec or code: ask until nothing about the task is unclear, one question at a time. While it runs, the card is in `Need spec` (`needs-info`). Then write the answers into the issue body as its spec and move it to `Ready for agent`. Skip the grilling only when the user says so for that task.
+
 ### Triage labels
 
 Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
