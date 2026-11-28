@@ -43,3 +43,27 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Frontier query**: list the map's open children (`gh issue list --state open`, scoped to the map's sub-issues / task list), drop any with an open blocker (`issue_dependencies_summary.blocked_by > 0`, or an open issue in the `Blocked by` line) or an assignee; first in map order wins.
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+
+## Project board
+
+Issues are also tracked as cards on the owner's GitHub Project board "@svidersky's untitled project". Its **Status** field is the card's column. When the state of an issue changes, set its card's Status, using these names exactly as written:
+
+| Status            | Set it when                                                                 | Matching triage label |
+| ----------------- | --------------------------------------------------------------------------- | --------------------- |
+| `Backlog`         | A new issue has not been triaged yet                                         | `needs-triage`        |
+| `Need spec`       | The issue needs a spec or answers before work can start                      | `needs-info`          |
+| `Ready for agent` | The issue is fully specified and an agent can pick it up                     | `ready-for-agent`     |
+| `In Progress`     | You start working on the issue (your first write on it)                      |                       |
+| `Blocked`         | The issue waits on the user: work stopped on a question for them or on another open issue, or the whole issue is for the user to do; say which in a comment | `ready-for-human` |
+| `In Review`       | The PR for the issue is open                                                 |                       |
+| `Done`            | The PR is merged or the issue is closed                                      |                       |
+
+When you change a triage label, set the matching Status in the same step. The board's own Workflows put a newly added card in `Backlog` and move a closed issue to `Done`; check the card and set it only if it is not there yet.
+
+The board is project number `1` of the user `svidersky`. `gh` must be logged in as `svidersky` with the `project` scope: `gh auth status` shows the active account and its scopes. If another account is active, run `gh auth switch -u svidersky`; if the scope is missing, ask the user to run `gh auth refresh -s project` (it opens a browser).
+
+1. Make sure the issue is on the board (safe to repeat): `gh project item-add 1 --owner svidersky --url <issue-url>`.
+2. Set the Status by name: `gh project item-edit 1 --owner svidersky --url <issue-url> --field Status --value "<Status>"`. An unknown name fails with exit code 1 and lists the valid options.
+3. Check it: `gh project item-list 1 --owner svidersky --query "status:\"<Status>\"" --format json --jq '.items[].content.number'` lists the issue numbers in that column.
+
+Cloud sessions (claude.ai/code) have no `gh` access to Projects. There, do the issue work through the GitHub tools, put `Closes #<n>` in the PR body so merging closes the issue, and tell the user which Status changes you could not make.
