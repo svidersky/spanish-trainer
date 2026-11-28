@@ -58,7 +58,7 @@ In English the directions read ES → EN and EN → ES.
 The progress of one Card does not affect the other Card of the same Phrase.
 
 **Answer** («Ответ»)
-What the learner does before seeing the correct text. For Recognition, the learner answers silently or aloud. For Production, the learner types the Spanish text; the trainer highlights the differences from the correct text but does not judge it.
+What the learner does before seeing the correct text. For Recognition, the learner answers silently or aloud. For Production, the learner types the Spanish text; the trainer highlights the differences from the correct text but does not judge it. Punctuation and capital letters never count towards its verdict (the differences are still shown); accents (á é í ó ú ü) count unless switched off in the settings; ñ always counts.
 
 **Grade** («Оценка»)
 The learner's self-assessment after the Answer: *again / hard / good* («забыл / трудно / легко»; in English "Again / Hard / Easy"). It is always given by the learner, never by the trainer. It decides when the Card is shown next, and it matters from the very first answer: *again* brings the Card back in the same Session, while *hard* and *good* give a short and a medium wait. After that, each Grade grows the wait at its own rate (SM-2 ease, with Anki's adjustments). Next to the Grades is «Всё, запомнил», which is not a Grade: it moves the Card to the Archive.

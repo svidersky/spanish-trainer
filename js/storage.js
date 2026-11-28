@@ -11,7 +11,7 @@
       version: 1,
       completedLessons: [],
       cards: {},
-      settings: { sessionMinutes: 15, practiceCards: 20, lang: LANGS[0] },
+      settings: { sessionMinutes: 15, practiceCards: 20, lang: LANGS[0], checkAccents: true },
       settingsUpdatedAt: null,
       lastExport: null,
     };
@@ -22,6 +22,7 @@
     if (!s || typeof s !== 'object') return e;
     const settings = Object.assign(e.settings, s.settings && typeof s.settings === 'object' ? s.settings : {});
     if (!LANGS.includes(settings.lang)) settings.lang = LANGS[0];
+    if (typeof settings.checkAccents !== 'boolean') settings.checkAccents = true;
     return {
       version: 1,
       completedLessons: Array.isArray(s.completedLessons) ? s.completedLessons.filter(Number.isFinite) : [],

@@ -34,22 +34,29 @@
     else ops.push({ type, text: ch });
   }
 
-  // Ignores accents (ñ→n), case, punctuation and extra whitespace.
-  function loose(s) {
-    return s
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .toLowerCase()
-      .replace(/[¿?¡!.,;:"«»()\-–—…]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+  // Case, punctuation of any kind and extra whitespace never count. A punctuation mark
+  // separates words like a space. With accents off, á é í ó ú ü count as plain letters too,
+  // but ñ stays a letter of its own (año ≠ ano).
+  function key(s, accents) {
+    let k = s.normalize('NFC').toLowerCase().replace(/\p{P}/gu, ' ');
+    // U+0303 is the tilde of ñ; every other combining mark is an accent.
+    if (!accents) k = k.normalize('NFD').replace(/[̀-̂̄-ͯ]/g, '').normalize('NFC');
+    return k.replace(/\s+/g, ' ').trim();
   }
 
-  // 'exact' | 'almost' (only accents/ñ/case/punctuation differ) | 'different' | 'empty'
-  function compare(typed, correct) {
+  // Ignores accents, ñ→n, case, punctuation and extra whitespace.
+  function loose(s) {
+    return key(s, false).normalize('NFD').replace(/[̀-ͯ]/g, '');
+  }
+
+  // 'exact' — character for character; 'equivalent' — only what never counts differs
+  // (case, punctuation, and accents when { accents: false }); 'almost' — only accents or ñ
+  // differ; 'different'; 'empty'.
+  function compare(typed, correct, { accents = true } = {}) {
     const t = typed.trim().replace(/\s+/g, ' ');
     if (!t) return 'empty';
     if (t === correct) return 'exact';
+    if (key(t, accents) === key(correct, accents)) return 'equivalent';
     if (loose(t) === loose(correct)) return 'almost';
     return 'different';
   }

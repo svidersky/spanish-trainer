@@ -167,8 +167,10 @@ button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 2px sol
 .answer-block { border-top: 1px dashed var(--border); margin-top: 16px; padding-top: 14px; }
 .answer-block .line { font-size: 21px; }
 
+label.check { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; cursor: pointer; }
+
 .verdict { font-weight: 600; margin-top: 14px; }
-.verdict.exact { color: var(--ok); }
+.verdict.exact, .verdict.equivalent { color: var(--ok); }
 .verdict.almost { color: var(--warn); }
 .verdict.different, .verdict.empty { color: var(--bad); }
 .diff { font-size: 20px; margin-top: 6px; word-break: break-word; }
@@ -190,6 +192,9 @@ button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 2px sol
   .kbd-hint { display: none; }
   .card .controls button, .grades button { min-height: 48px; }
   .card .controls .row button { flex: 1; justify-content: center; }
+  /* The accent keys share one full-width row and are big enough for a finger. */
+  .accents { flex-wrap: nowrap; }
+  .accents .key { flex: 1; min-width: 0; min-height: 48px; padding: 0; font-size: 20px; }
 }
 
 @media (max-width: 520px) {
