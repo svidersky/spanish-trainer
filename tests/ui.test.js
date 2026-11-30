@@ -20,6 +20,25 @@ const clone = x => JSON.parse(JSON.stringify(x));
 
 // ---------- home ----------
 
+test('home, settings and a practice run work without Element.replaceChildren', async t => {
+  const app = setup(t, {
+    replaceChildren: false,
+    progress: lessonOneProgress({ settings: { practiceCards: 1 } }),
+  });
+  assert.ok(app.$('.lessons'));
+  await app.go('#/settings');
+  assert.match(app.text('main'), /Голос: Test Voice/);
+  assert.equal(app.$('.lessons'), null);
+
+  await app.go('#/practice');
+  await app.waitFor(() => app.$('.card'));
+  app.answer();
+  app.grade('Легко');
+  await app.waitFor(() => app.text('main h1') === '¡Muy bien!');
+  assert.equal(app.$('.card'), null);
+  assert.deepEqual(app.errors, []);
+});
+
 test('home: 10 lessons, empty deck, no session button', t => {
   const app = setup(t);
   assert.equal(app.$$('.lessons li').length, 10);

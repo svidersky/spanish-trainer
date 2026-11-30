@@ -34,6 +34,7 @@ function boot({
   voices = [{ name: 'Test Voice', lang: 'es-ES' }],
   speech = true,
   userAgent,
+  replaceChildren = true,
   maxTouchPoints = 0,
   recordings = true,
   audioFails = false,
@@ -58,6 +59,7 @@ function boot({
     virtualConsole,
   });
   const w = dom.window;
+  if (!replaceChildren) delete w.Element.prototype.replaceChildren;
 
   if (userAgent) Object.defineProperty(w.navigator, 'userAgent', { get: () => userAgent, configurable: true });
   Object.defineProperty(w.navigator, 'maxTouchPoints', { get: () => maxTouchPoints, configurable: true });
