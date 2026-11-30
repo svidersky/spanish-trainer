@@ -18,6 +18,11 @@
 
   // ---------- helpers ----------
 
+  function replaceContent(element, ...children) {
+    element.textContent = '';
+    element.append(...children);
+  }
+
   function h(tag, attrs, ...children) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -161,7 +166,7 @@
     applyLanguage();
     Speech.stop();
     const parts = routeParts();
-    $app.replaceChildren();
+    $app.textContent = '';
     window.scrollTo(0, 0);
     if (parts[0] === 'lesson') renderLesson(parts[1]);
     else if (parts[0] === 'review') renderReview('session');
@@ -334,7 +339,7 @@
     const fileInput = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: importProgress });
 
     const voiceStatus = h('p', { class: 'muted' });
-    const updateVoice = () => voiceStatus.replaceChildren(
+    const updateVoice = () => replaceContent(voiceStatus,
       ...(Speech.hasRecordings()
         ? [t('recordingsInfo')]
         : []),
@@ -686,7 +691,7 @@
       const { id, dir } = parseKey(key);
       const p = phraseIndex.get(id).phrase;
       const card = h('div', { class: 'card' }, h('div', { class: 'dir' }, t(DIR_KEY[dir])));
-      stage.replaceChildren(card);
+      replaceContent(stage, card);
 
       if (dir === 'recog') {
         card.append(
@@ -876,7 +881,7 @@
       onKey = null;
       Speech.stop();
       if (practice) {
-        $app.replaceChildren(
+        replaceContent($app,
           h('h1', null, '¡Muy bien!'),
           h('p', null, t('practiceOver', reviewed)),
           h('div', { class: 'row' },
@@ -887,7 +892,7 @@
         return;
       }
       if (archiveRun) {
-        $app.replaceChildren(
+        replaceContent($app,
           h('h1', null, '¡Muy bien!'),
           h('p', null, t('archiveOver', reviewed)),
           h('div', { class: 'row' },
@@ -898,7 +903,7 @@
         return;
       }
       const left = stats(Date.now()).due;
-      $app.replaceChildren(
+      replaceContent($app,
         h('h1', null, '¡Muy bien!'),
         h('p', null, t('sessionOver', reviewed)),
         h('p', { class: 'muted' }, left ? t('moreDue', left) : t('allReviewed')),
