@@ -27,6 +27,7 @@ test('home, settings and a practice run work without Element.replaceChildren', a
   });
   assert.ok(app.$('.lessons'));
   await app.go('#/settings');
+  assert.match(app.text('main'), /^← На главную/);
   assert.match(app.text('main'), /Голос: Test Voice/);
   assert.equal(app.$('.lessons'), null);
 
@@ -35,6 +36,7 @@ test('home, settings and a practice run work without Element.replaceChildren', a
   app.answer();
   app.grade('Легко');
   await app.waitFor(() => app.text('main h1') === '¡Muy bien!');
+  assert.match(app.text('main'), /^¡Muy bien!Тренировка окончена\. Пройдено карточек: 1\./);
   assert.equal(app.$('.card'), null);
   assert.deepEqual(app.errors, []);
 });
