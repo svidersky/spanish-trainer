@@ -27,6 +27,7 @@ test('home, settings and a practice run work without Element.replaceChildren', a
   });
   assert.ok(app.$('.lessons'));
   await app.go('#/settings');
+  await app.waitFor(() => app.$('main input[type=number]'));
   assert.match(app.text('main'), /^← На главную/);
   assert.match(app.text('main'), /Голос: Test Voice/);
   assert.equal(app.$('.lessons'), null);
