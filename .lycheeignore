@@ -5,3 +5,5 @@
 ^https://spanish-progress\.spanish-trainer\.workers\.dev
 # The Durable Object's internal request URL in worker/src/router.js, not a real host.
 ^https://profile/
+# Bash expands the Betterleaks version and archive name when the secrets workflow runs.
+^https://github\.com/betterleaks/betterleaks/releases/download/v\$%7BBETTERLEAKS_VERSION%7D/\$archive$
