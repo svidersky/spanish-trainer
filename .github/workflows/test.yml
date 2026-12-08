@@ -58,5 +58,5 @@ jobs:
       - uses: agent-sh/agnix@66c82e01f10281198449b2ab1ae125d97b3e1c2f # v0.62.0
         with:
           # The action downloads "latest" by default; pin the binary to the action's release.
-          version: v0.61.0
+          version: v0.62.0
           target: claude-code
