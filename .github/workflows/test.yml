@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       # Installs exactly what package-lock.json records; fails if it disagrees with package.json.
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/jactionlint@1342457921f4894b882889c5beaa42ff39d417e4 # v2.7.0
+      - uses: jdx/jactionlint@78d575f30adb2ba976bff105df28d1c152f2b14e # v2.7.1
 
   # Lints the agent configuration (CLAUDE.md, .claude/) with agnix: errors fail the job,
   # warnings are printed but do not (no strict mode). https://github.com/agent-sh/agnix
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: agent-sh/agnix@66c82e01f10281198449b2ab1ae125d97b3e1c2f # v0.62.0
+      - uses: agent-sh/agnix@131d251d28983bceefb44da3b4500c5c036103e3 # v0.65.1
         with:
           # The action downloads "latest" by default; pin the binary to the action's release.
           version: v0.62.0
